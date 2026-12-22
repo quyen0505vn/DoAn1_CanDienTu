@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cân điện tử</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="shell">
+
+    <!-- ============ Tiêu đề ============ -->
+    <header class="masthead">
+      <div class="brand">
+        <h1>Cân điện tử</h1>
+        <p>Quản lý bảng giá và lịch sử cân</p>
+      </div>
+      <div class="masthead-right">
+        <span class="pill" id="connPill" data-state="wait"><span class="dot"></span><span id="connText">Đang kết nối</span></span>
+        <button class="btn-quiet" id="btnLogout" type="button">Đăng xuất</button>
+      </div>
+    </header>
+
+    <!-- ============ Các tab ============ -->
+    <nav class="tabs" role="tablist" aria-label="Chức năng">
+      <button class="tab" role="tab" data-tab="status" aria-selected="true" type="button">Trạng thái cân</button>
+      <button class="tab" role="tab" data-tab="prices" aria-selected="false" type="button">Bảng giá</button>
+      <button class="tab" role="tab" data-tab="history" aria-selected="false" type="button">Lịch sử cân</button>
+      <button class="tab" role="tab" data-tab="settings" aria-selected="false" type="button">Cài đặt cân</button>
+    </nav>
+
+    <main>
+      <!-- ---------- Trạng thái cân ---------- -->
+      <section class="panel" id="tab-status">
+        <div class="panel-head">
+          <h2>Trạng thái cân</h2>
+        </div>
+        <div class="gauge-card" aria-label="Cân nặng trực tiếp">
+          <svg id="gauge" viewBox="-14 0 348 236" data-state="off"
+               role="meter" aria-label="Cân nặng hiện tại" aria-valuemin="0" aria-valuemax="5000" aria-valuenow="0">
+            <path class="g-track" d="M 36 156 A 124 124 0 0 1 284 156"></path>
+            <path class="g-fill" id="gFill" d="M 36 156 A 124 124 0 0 1 284 156" pathLength="100" style="stroke-dasharray: 0 100"></path>
+            <g id="gTicks"></g>
+            <g class="g-needle" id="gNeedle" style="transform: rotate(-90deg)">
+              <line x1="160" y1="156" x2="160" y2="58"></line>
+              <circle cx="160" cy="156" r="9"></circle>
+            </g>
+            <text class="g-value" x="160" y="216"><tspan id="gNum">0,000</tspan><tspan class="g-unit" dx="8">kg</tspan></text>
+          </svg>
+
+          <div class="gauge-side">
+            <div class="state-chip" id="gState" data-state="off">Đang kết nối</div>
+            <p class="gauge-note" id="gNote"></p>
+            <div class="last-weigh">
+              <h2>Lần cân gần nhất</h2>
+              <div id="lastWeigh"><span class="lw-sub">Chưa có lần cân nào.</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="device-info">
+          <h3>Thông tin cân</h3>
+          <dl class="info" id="deviceInfo"></dl>
+        </div>
+      </section>
+
+      <!-- ---------- Bảng giá ---------- -->
+      <section class="panel" id="tab-prices" hidden>
+        <div class="panel-head">
+          <h2>Bảng giá</h2>
+          <span class="meta" id="productCount"></span>
+          <span class="spacer"></span>
+          <input type="search" id="filterProducts" placeholder="Tìm theo mã hoặc tên" aria-label="Tìm sản phẩm">
+          <button class="btn btn-primary" id="btnAdd" type="button">Thêm sản phẩm</button>
+        </div>
+        <div class="note" id="syncNote">Đang kiểm tra trạng thái cân...</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã</th>
+                <th>Tên sản phẩm</th>
+                <th class="num">Đơn giá (đ/kg)</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="productRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ---------- Lịch sử cân ---------- -->
+      <section class="panel" id="tab-history" hidden>
+        <div class="panel-head">
+          <h2>Lịch sử cân</h2>
+        </div>
+
+        <div class="filters">
+          <div>
+            <label for="fFrom">Từ</label>
+            <input type="datetime-local" id="fFrom">
+          </div>
+          <div>
+            <label for="fTo">Đến</label>
+            <input type="datetime-local" id="fTo">
+          </div>
+          <button class="btn btn-primary" id="btnHistory" type="button">Xem</button>
+          <div class="presets" role="group" aria-label="Khoảng thời gian nhanh">
+            <button class="btn" type="button" data-range="today">Hôm nay</button>
+            <button class="btn" type="button" data-range="7d">7 ngày</button>
+            <button class="btn" type="button" data-range="30d">30 ngày</button>
+            <button class="btn" type="button" data-range="all">Tất cả</button>
+          </div>
+        </div>
+
+        <div class="view-bar">
+          <div class="seg" role="group" aria-label="Cách xem">
+            <button type="button" data-view="list" aria-pressed="true">Danh sách</button>
+            <button type="button" data-view="rank" aria-pressed="false">Xếp hạng sản phẩm</button>
+          </div>
+          <div class="group" id="rankControls" hidden>
+            <span>Xếp theo</span>
+            <div class="seg" role="group" aria-label="Tiêu chí xếp hạng">
+              <button type="button" data-by="weight" aria-pressed="true">Khối lượng</button>
+              <button type="button" data-by="revenue" aria-pressed="false">Doanh thu</button>
+            </div>
+            <div class="seg" role="group" aria-label="Thứ tự">
+              <button type="button" data-dir="desc" aria-pressed="true">Cao đến thấp</button>
+              <button type="button" data-dir="asc" aria-pressed="false">Thấp đến cao</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="summary" id="historySummary"></p>
+
+        <!-- Cách xem: danh sách -->
+        <div id="viewList">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Thời gian</th>
+                  <th>Mã</th>
+                  <th>Sản phẩm</th>
+                  <th class="num">Khối lượng</th>
+                  <th class="num">Đơn giá (đ/kg)</th>
+                  <th class="num">Thành tiền</th>
+                </tr>
+              </thead>
+              <tbody id="historyRows"></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <button class="btn" id="btnPrev" type="button">Trang trước</button>
+            <span class="meta" id="pageInfo"></span>
+            <button class="btn" id="btnNext" type="button">Trang sau</button>
+          </div>
+        </div>
+
+        <!-- Cách xem: xếp hạng -->
+        <div id="viewRank" hidden>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="num">Hạng</th>
+                  <th>Mã</th>
+                  <th>Sản phẩm</th>
+                  <th class="num">Số lần cân</th>
+                  <th class="num">Khối lượng</th>
+                  <th class="num">Doanh thu</th>
+                  <th id="thShare">Tỷ trọng</th>
+                </tr>
+              </thead>
+              <tbody id="rankRows"></tbody>
+            </table>
+          </div>
+          <p class="hint">Sản phẩm trong bảng giá chưa có lần cân nào trong khoảng thời gian này vẫn được liệt kê, ở cuối khi xếp từ cao đến thấp.</p>
+        </div>
+      </section>
+
+      <!-- ---------- Cài đặt cân ---------- -->
+      <section class="panel" id="tab-settings" hidden>
+        <div class="panel-head">
+          <h2>Cài đặt cân</h2>
+        </div>
+        <div class="settings-grid">
+
+          <div>
+            <h3>Hệ số hiệu chuẩn</h3>
+            <label for="calInput">Số count của HX711 trên mỗi gram</label>
+            <div class="row">
+              <input type="number" id="calInput" step="0.001">
+              <button class="btn btn-primary" id="btnSaveCal" type="button">Lưu hệ số</button>
+            </div>
+            <p class="hint">Cân nhận hệ số mới ngay khi trực tuyến. Nếu đang ngoại tuyến, cân sẽ nhận khi kết nối lại.</p>
+          </div>
+
+          <div>
+            <h3>Hiệu chuẩn bằng vật chuẩn</h3>
+            <p class="live-readout" id="calLive">Số cân hiện tại: <strong>chưa có</strong></p>
+            <ol class="steps">
+              <li>Bỏ hết vật khỏi mặt cân và bấm “Đặt về 0”.</li>
+              <li>Đặt vật có khối lượng đã biết lên cân, chờ số cân đứng yên.</li>
+              <li>Nhập khối lượng vật chuẩn rồi bấm “Hiệu chuẩn”.</li>
+            </ol>
+            <div class="row">
+              <button class="btn" id="btnTare" type="button">Đặt về 0</button>
+            </div>
+            <div class="row">
+              <input type="number" id="calGrams" min="1" max="5000" step="1" placeholder="Khối lượng (gram)" aria-label="Khối lượng vật chuẩn (gram)">
+              <button class="btn btn-primary" id="btnCalibrate" type="button">Hiệu chuẩn</button>
+            </div>
+            <div class="note" id="cmdResult" hidden></div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Hộp thoại thêm/sửa sản phẩm -->
+  <dialog id="dlgProduct">
+    <form id="formProduct" novalidate>
+      <h3 id="dlgTitle">Thêm sản phẩm</h3>
+      <div class="field">
+        <label for="fCode">Mã (3 chữ số)</label>
+        <input type="text" id="fCode" inputmode="numeric" maxlength="3" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="fName">Tên sản phẩm</label>
+        <input type="text" id="fName" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="fPrice">Đơn giá (đồng/kg)</label>
+        <input type="number" id="fPrice" min="0" max="10000000" step="1" inputmode="numeric">
+      </div>
+      <p class="form-error" id="dlgError" role="alert"></p>
+      <div class="actions-row">
+        <button class="btn" type="button" id="btnCancel">Hủy</button>
+        <button class="btn btn-primary" type="submit" id="btnSave">Lưu</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

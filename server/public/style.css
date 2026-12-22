@@ -1,0 +1,302 @@
+/* Can dien tu - dashboard.
+   Nguyen tac (tham khao cac huong dan thiet ke dashboard):
+   - Cai quan trong nhat (so can truc tiep) to nhat va nam tren cung.
+   - Mot mau nhan duy nhat, trang thai luon co chu di kem, khong chi dua vao mau.
+   - Bang gon, so can phai thang hang, mau sac it de de doc. */
+
+:root {
+  --ground: #edf0ee;
+  --card: #ffffff;
+  --ink: #14201c;
+  --muted: #5a6b65;
+  --line: #dde4e0;
+  --line-soft: #ecf0ee;
+  --head: #f4f6f5;
+
+  --accent: #0e6b5a;
+  --accent-hover: #0a5546;
+  --accent-soft: #dcefe8;
+  --accent-ink: #ffffff;
+
+  --amber-bg: #fff0c9;
+  --amber-ink: #6b4500;
+  --red: #b3261e;
+  --red-bg: #fadbd8;
+  --red-ink: #7a1a14;
+  --grey-bg: #e6eae8;
+  --grey-ink: #4a5853;
+  --gauge-off: #b8c2be;
+
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, "Courier New", monospace;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.shell { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+
+/* ================= Tieu de ================= */
+.masthead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.brand h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.brand p { margin: 4px 0 0; color: var(--muted); }
+.masthead-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--grey-bg);
+  color: var(--grey-ink);
+}
+.pill .dot { width: 9px; height: 9px; border-radius: 50%; border: 2px solid currentColor; }
+.pill[data-state="ok"] { background: var(--accent-soft); color: var(--accent); }
+.pill[data-state="ok"] .dot { background: currentColor; }
+.pill[data-state="bad"] { background: var(--red-bg); color: var(--red-ink); }
+.pill[data-state="bad"] .dot { background: currentColor; }
+
+/* ================= Gauge ================= */
+.gauge-card {
+  display: grid;
+  grid-template-columns: minmax(260px, 440px) 1fr;
+  gap: 32px;
+  align-items: center;
+  padding: 8px 0 28px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--line-soft);
+}
+#gauge { display: block; width: 100%; height: auto; overflow: visible; }
+
+.g-track { fill: none; stroke: var(--line-soft); stroke-width: 22; }
+.g-fill {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 22;
+  transition: stroke-dasharray 0.25s ease, stroke 0.2s;
+}
+.g-tick { stroke: var(--muted); stroke-width: 2; }
+.g-tick.minor { stroke: var(--line); stroke-width: 1.5; }
+.g-label { fill: var(--muted); font-size: 14px; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.g-needle {
+  transform-box: view-box;
+  transform-origin: 160px 156px;
+  transition: transform 0.25s ease;
+}
+.g-needle line { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+.g-needle circle { fill: var(--ink); }
+.g-value { fill: var(--ink); font-family: var(--font-display); font-size: 54px; font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.g-unit { fill: var(--muted); font-size: 24px; font-weight: 600; }
+
+#gauge[data-state="moving"] .g-fill { stroke: #4b9a88; }
+#gauge[data-state="overload"] .g-fill { stroke: var(--red); }
+#gauge[data-state="off"] .g-fill { stroke: var(--gauge-off); }
+#gauge[data-state="off"] .g-needle line { stroke: var(--gauge-off); }
+#gauge[data-state="off"] .g-needle circle { fill: var(--gauge-off); }
+#gauge[data-state="off"] .g-value { fill: #8a9893; }
+
+.state-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  background: var(--grey-bg);
+  color: var(--grey-ink);
+}
+.state-chip[data-state="stable"] { background: var(--accent-soft); color: var(--accent); }
+.state-chip[data-state="moving"] { background: var(--amber-bg); color: var(--amber-ink); }
+.state-chip[data-state="overload"] { background: var(--red-bg); color: var(--red-ink); }
+.gauge-note { margin: 10px 0 0; color: var(--muted); max-width: 46ch; }
+
+.last-weigh { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+.last-weigh h2 { margin: 0 0 6px; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+.last-weigh .lw-main { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.last-weigh .lw-sub { color: var(--muted); font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+
+/* ================= Nut va o nhap ================= */
+button { font: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.55; }
+:focus-visible { outline: 3px solid #2b7fff; outline-offset: 2px; }
+
+.btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+}
+.btn:hover:not(:disabled) { background: var(--head); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+.btn-quiet { padding: 6px 12px; border: 0; background: transparent; color: var(--muted); font-weight: 600; border-radius: 8px; }
+.btn-quiet:hover { background: rgba(0, 0, 0, 0.06); color: var(--ink); }
+.btn-link { border: 0; background: none; color: var(--accent); font-weight: 600; padding: 4px 8px; border-radius: 6px; }
+.btn-link:hover { background: var(--head); }
+.btn-link.danger { color: var(--red); }
+
+input[type="text"], input[type="number"], input[type="password"], input[type="datetime-local"], input[type="search"] {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  min-width: 0;
+}
+label { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 4px; }
+.hint { color: var(--muted); font-size: 0.88rem; margin: 6px 0 0; max-width: 62ch; }
+
+/* nhom nut chon (segmented) */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--card); }
+.seg button { border: 0; padding: 7px 14px; background: transparent; color: var(--muted); font-weight: 600; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button:hover { background: var(--head); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+/* ================= Tab va vung noi dung ================= */
+.tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--line); overflow-x: auto; }
+.tab {
+  padding: 10px 18px;
+  margin-bottom: -2px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+  padding: 24px;
+  box-shadow: 0 1px 2px rgba(20, 32, 28, 0.05);
+}
+.panel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
+.panel-head h2 { margin: 0; font-size: 1.3rem; font-weight: 700; }
+.panel-head .spacer { flex: 1; }
+.meta { color: var(--muted); font-size: 0.9rem; }
+
+.note { margin: 8px 0 16px; padding: 9px 14px; border-radius: 8px; font-size: 0.93rem; background: var(--head); color: var(--muted); }
+.note.ok { background: var(--accent-soft); color: var(--accent); }
+.note.warn { background: var(--amber-bg); color: var(--amber-ink); }
+.note.error { background: var(--red-bg); color: var(--red-ink); }
+
+/* ================= Bang ================= */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line-soft); white-space: nowrap; }
+th { background: var(--head); font-size: 0.86rem; font-weight: 700; color: var(--muted); }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: #f8faf9; }
+td.num, th.num { text-align: right; }
+td.code { font-family: var(--font-mono); font-weight: 600; }
+td.actions { text-align: right; width: 1%; }
+td.empty { text-align: center; color: var(--muted); padding: 32px 12px; white-space: normal; }
+td.key { font-weight: 700; }
+tr.zero td { color: #8a9893; }
+
+td.rank { width: 1%; font-weight: 700; color: var(--muted); }
+.bar-cell { min-width: 190px; }
+.bar-wrap { display: flex; align-items: center; gap: 10px; }
+.bar { flex: 1; height: 8px; border-radius: 4px; background: var(--accent-soft); overflow: hidden; min-width: 90px; }
+.bar span { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.bar-pct { width: 52px; text-align: right; font-size: 0.88rem; color: var(--muted); }
+
+/* ================= Lich su ================= */
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 8px 0 16px; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.view-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-bottom: 12px; }
+.view-bar .group { display: flex; align-items: center; gap: 8px; }
+.view-bar .group > span { color: var(--muted); font-size: 0.9rem; }
+.summary { margin: 4px 0 14px; }
+.summary strong { font-variant-numeric: tabular-nums; }
+.pager { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+
+/* ================= Thong tin can (tab Trang thai can) ================= */
+.device-info h3 { margin: 0 0 10px; font-size: 1.05rem; }
+.device-info dl.info { grid-template-columns: max-content max-content; gap: 8px 28px; }
+.device-info dl.info dd { font-weight: 600; }
+@media (max-width: 760px) { .device-info dl.info { grid-template-columns: max-content 1fr; } }
+
+/* ================= Cai dat ================= */
+.live-readout { margin: 0 0 10px; padding: 8px 12px; border-radius: 8px; background: var(--head); font-variant-numeric: tabular-nums; }
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; }
+.settings-grid h3 { margin: 0 0 10px; font-size: 1.05rem; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.row input[type="number"] { flex: 1 1 11rem; min-width: 11rem; }
+.steps { margin: 0 0 8px; padding-left: 20px; color: var(--muted); font-size: 0.92rem; }
+dl.info { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; margin: 0; }
+dl.info dt { color: var(--muted); }
+dl.info dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+/* ================= Hop thoai ================= */
+dialog { border: 1px solid var(--line); border-radius: 12px; padding: 0; width: min(420px, calc(100vw - 32px)); color: var(--ink); }
+dialog::backdrop { background: rgba(20, 32, 28, 0.45); }
+dialog form { padding: 22px; }
+dialog h3 { margin: 0 0 16px; font-size: 1.15rem; }
+dialog .field { margin-bottom: 14px; }
+dialog .field input { width: 100%; }
+dialog .actions-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.form-error { color: var(--red-ink); min-height: 1.4em; font-size: 0.92rem; margin: 0; }
+
+/* ================= Thong bao nhanh ================= */
+#toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  padding: 10px 18px; border-radius: 8px;
+  background: var(--ink); color: #fff; font-size: 0.95rem;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+#toast.show { opacity: 1; }
+
+/* ================= Dang nhap ================= */
+.login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+.login-box { width: min(380px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 28px; box-shadow: 0 1px 2px rgba(20, 32, 28, 0.05); }
+.login-box h1 { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.9rem; letter-spacing: -0.01em; }
+.login-box p { margin: 0 0 18px; color: var(--muted); }
+.login-box input { width: 100%; }
+.login-box .btn { width: 100%; margin-top: 16px; }
+
+/* ================= Man hinh nho ================= */
+@media (max-width: 760px) {
+  .shell { padding: 14px 10px 40px; }
+  .brand h1 { font-size: 1.8rem; }
+  .gauge-card { grid-template-columns: 1fr; gap: 16px; padding: 4px 0 20px; }
+  .gauge-side { text-align: center; }
+  .gauge-note { margin-left: auto; margin-right: auto; }
+  .panel { padding: 16px; }
+  .tab { padding: 10px 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g-fill, .g-needle, #toast { transition: none; }
+}

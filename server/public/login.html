@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập - Cân điện tử</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="login-wrap">
+    <form class="login-box" id="loginForm">
+      <h1>Cân điện tử</h1>
+      <p>Nhập mật khẩu để quản lý bảng giá và xem lịch sử cân.</p>
+      <label for="password">Mật khẩu</label>
+      <input id="password" type="password" autocomplete="current-password" required autofocus>
+      <p class="form-error" id="error" role="alert"></p>
+      <button class="btn btn-primary" type="submit" id="submit">Đăng nhập</button>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const errorEl = document.getElementById('error');
+    const submit = document.getElementById('submit');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorEl.textContent = '';
+      submit.disabled = true;
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: document.getElementById('password').value }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          location.href = '/';
+          return;
+        }
+        errorEl.textContent = data.error || 'Không đăng nhập được';
+      } catch {
+        errorEl.textContent = 'Không kết nối được server';
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
